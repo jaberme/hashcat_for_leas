@@ -1,0 +1,20 @@
+# Estructuras con UNA letra acentuada espanola, sistemas UTF-8.
+# Cada acentuada ocupa 2 bytes -> 2 posiciones (?1?2).
+# Cada linea lleva sus charsets EN HEX, por eso se usa --hex-charset:
+#   columna 1 -> ?1 (primer byte, siempre c3)
+#   columna 2 -> ?2 (segundo byte; minusculas o mayusculas)
+#
+# Uso:  hashcat -m <modo> -a 3 --hex-charset hash.txt charsets/es-utf8-accent.hcmask
+#
+# IMPORTANTE: antes de lanzar un ataque largo, valida que tu version de hashcat
+# mezcla bien ?l/?u/?d con charsets hex haciendo el self-test del README.
+#
+# --- acentuada MINUSCULA (2o byte: a1a9adb3bab1bca7 = a e i o u n~ u:) ---
+c3,a1a9adb3bab1bca7,?l?l?1?2?l?l
+c3,a1a9adb3bab1bca7,?u?l?l?1?2?l
+c3,a1a9adb3bab1bca7,?u?l?l?1?2?l?d?d
+c3,a1a9adb3bab1bca7,?u?l?l?1?2?l?d?d?d?d
+c3,a1a9adb3bab1bca7,?u?l?l?l?l?1?2
+# --- acentuada MAYUSCULA inicial (2o byte: 81898d939a919c87) ---
+c3,81898d939a919c87,?1?2?l?l?l?l
+c3,81898d939a919c87,?1?2?l?l?l?l?d?d

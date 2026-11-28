@@ -1,0 +1,7 @@
+# Resultados y temporales de hashcat
+*.potfile
+*.pot
+run-*.log
+test.hash
+*.restore
+hashcat.dictstat2
