@@ -1,5 +1,7 @@
 # hashcat for LEAs - Password cracking de contraseñas en español
 
+![hashcat_for_leas](banner.svg)
+
 Materiales para la recuperación de credenciales en **análisis forense** de
 sistemas intervenidos con autorización judicial, con foco en el problema de los
 **caracteres no estándar del español** (á é í ó ú ñ ü ç ¿ ¡ €) en hashcat.

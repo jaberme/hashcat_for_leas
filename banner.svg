@@ -1,0 +1,47 @@
+<svg viewBox="0 0 1200 300" xmlns="http://www.w3.org/2000/svg" font-family="'DejaVu Sans Mono','Consolas',monospace">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#121a24"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="300" fill="url(#bg)"/>
+
+  <!-- ventana de terminal -->
+  <rect x="40" y="40" width="1120" height="220" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <rect x="40" y="40" width="1120" height="34" rx="10" fill="#1c2128"/>
+  <rect x="40" y="58" width="1120" height="16" fill="#1c2128"/>
+  <circle cx="64" cy="57" r="6" fill="#ff5f56"/>
+  <circle cx="86" cy="57" r="6" fill="#ffbd2e"/>
+  <circle cx="108" cy="57" r="6" fill="#27c93f"/>
+  <text x="600" y="62" fill="#8b949e" font-size="13" text-anchor="middle">leas@forense: ~/hashcat_for_leas</text>
+
+  <!-- titulo -->
+  <text x="68" y="118" fill="#e6edf3" font-size="30" font-weight="bold">hashcat_for_leas</text>
+  <text x="68" y="144" fill="#7d8590" font-size="15">Password cracking para unidades de investigación tecnológica: caracteres en español</text>
+
+  <!-- linea de comando -->
+  <text x="68" y="182" font-size="15">
+    <tspan fill="#58a6ff">$</tspan>
+    <tspan fill="#c9d1d9"> hashcat -m 0 -a 3 --hex-charset hash.txt -1 </tspan>
+    <tspan fill="#7ee787">c3</tspan>
+    <tspan fill="#c9d1d9"> -2 </tspan>
+    <tspan fill="#7ee787">a1a9adb3bab1bca7</tspan>
+    <tspan fill="#c9d1d9"> ?l?l?1?2?l?l</tspan>
+  </text>
+
+  <!-- transformacion caracter -> bytes -->
+  <text x="68" y="222" font-size="20">
+    <tspan fill="#ffa657" font-weight="bold">contraseña</tspan>
+    <tspan fill="#7d8590" dx="14">-&gt;</tspan>
+    <tspan fill="#c9d1d9" dx="14">63 6f 6e 74 72 61 73 65</tspan>
+    <tspan fill="#7ee787" font-weight="bold" dx="10">c3 b1</tspan>
+    <tspan fill="#c9d1d9" dx="10">61</tspan>
+  </text>
+  <text x="68" y="248" fill="#8b949e" font-size="13">(UTF-8: la ñ ocupa 2 bytes, no 1)</text>
+
+  <!-- chip de caracteres cubiertos -->
+  <text x="780" y="222" font-size="18" fill="#d2a8ff">á é í ó ú ñ ü ¿ ¡ €</text>
+  <text x="780" y="248" fill="#8b949e" font-size="13">UTF-8 . Latin-1 . Windows-1252 . NTLM/UTF-16LE</text>
+</svg>
