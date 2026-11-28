@@ -1,4 +1,4 @@
-# hashcat for LEAs — contraseñas en español, Unicode y NTLM
+# hashcat for LEAs: contraseñas en español, Unicode y NTLM
 
 ![hashcat_for_leas](banner.svg)
 
