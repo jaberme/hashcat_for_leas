@@ -1,57 +1,51 @@
-# hashcat for LEAs - Password cracking de contraseñas en español
+# hashcat for LEAs — contraseñas en español, Unicode y NTLM
 
 ![hashcat_for_leas](banner.svg)
 
-Materiales para la recuperación de credenciales en **análisis forense** de
-sistemas intervenidos con autorización judicial, con foco en el problema de los
-**caracteres no estándar del español** (á é í ó ú ñ ü ç ¿ ¡ €) en hashcat.
+Material defensivo para recuperación de credenciales en análisis forense,
+orientado a unidades de investigación españolas. El repositorio resuelve los
+falsos negativos más frecuentes al trabajar con `á`, `é`, `í`, `ó`, `ú`, `ñ`,
+`ü`, `ç`, signos de apertura y `€` en UTF-8, Windows-1252 y NTLM.
 
-Pensado como apoyo técnico y de formación para unidades de investigación
-tecnológica. Todo el flujo asume trabajo **offline**, sobre copias o imágenes
-forenses montadas en solo lectura, con trazabilidad documentada.
+Todo el flujo presupone evidencia obtenida legalmente, trabajo offline y
+autorización judicial cuando corresponda. No está diseñado para actuar sobre
+sistemas vivos de terceros.
 
-> **Uso responsable.** Este repositorio es para recuperación de credenciales
-> sobre evidencia incautada con la correspondiente autorización judicial, o
-> sobre sistemas propios. No lo uses contra sistemas de terceros sin
-> autorización.
+Material validado con **hashcat 8.0.0**. Consulta también la
+[guía detallada](GUIA-USO.md) y la [chuleta operativa](Chuleta.md).
 
----
+## Contenido
 
-## Contenido del repositorio
-
-```
+```text
 .
-├── README.md                   Este índice
-├── GUIA-USO.md                 Manual de uso detallado (comandos paso a paso)
-├── run.sh                      Orquestador: encadena todo el flujo
-├── split_dict.sh               Separa un diccionario ASCII / no-ASCII
-├── dicc-es-base.txt            Diccionario semilla en español (575 entradas, UTF-8)
+├── README.md
+├── GUIA-USO.md
+├── Chuleta.md
+├── run.sh
+├── split_dict.sh
+├── dicc-es-base.txt
 └── charsets/
-    ├── es-latin1.hcchr         Charset de especiales en Latin-1/CP1252 (1 byte)
-    ├── es-utf8-b1.hcchr        Primer byte UTF-8 de las acentuadas (C3)
-    ├── es-utf8-b2-lower.hcchr  Segundo byte UTF-8, minúsculas
-    ├── es-utf8-b2-upper.hcchr  Segundo byte UTF-8, mayúsculas
-    ├── es-utf8-b2-all.hcchr    Segundo byte UTF-8, may + min
-    ├── es-ascii.hcmask         Máscaras de estructuras ASCII frecuentes
-    ├── es-latin1-accent.hcmask Máscaras con 1 acentuada (Latin-1/CP1252)
-    └── es-utf8-accent.hcmask   Máscaras con 1 acentuada (UTF-8, hex inline)
+    ├── es-latin1.hcchr
+    ├── es-utf8-b1.hcchr
+    ├── es-utf8-b2-lower.hcchr
+    ├── es-utf8-b2-upper.hcchr
+    ├── es-utf8-b2-all.hcchr
+    ├── es-ascii.hcmask
+    ├── es-latin1-accent.hcmask
+    ├── es-utf8-accent.hcmask
+    └── es-ntlm-utf16le-accent.hcmask
 ```
 
-**Ficheros `.hcchr`** - charsets con los bytes crudos de los caracteres
-españoles, sin salto de línea final. Dos juegos, porque una acentuada ocupa
-1 byte en Latin-1/Windows-1252 pero 2 bytes en UTF-8.
-
-**Ficheros `.hcmask`** - listas de máscaras con las estructuras de contraseña
-más típicas (`Mayús+palabra+año`, `+2 dígitos`, `+símbolo`, con y sin acentuada).
-
-**`dicc-es-base.txt`** - lista curada (no un volcado filtrado): nombres,
-apellidos, ciudades y provincias, equipos, meses, palabras y patrones de
-teclado, con variantes con y sin tilde. Semilla para combinar con reglas.
-
-**`split_dict.sh`** / **`run.sh`** - utilidades de preparación y orquestación
-del ataque (ver `GUIA-USO.md`).
-
----
+- Los `.hcchr` contienen bytes crudos para máscaras escritas directamente en
+  la línea de comandos.
+- Los `.hcmask` son autocontenidos: sus charsets personalizados se declaran en
+  cada línea, requisito de hashcat 7/8 cuando se usa un maskfile.
+- `dicc-es-base.txt` es una semilla UTF-8 de 575 entradas, no un corpus
+  exhaustivo.
+- `split_dict.sh` separa ASCII/no-ASCII y convierte de forma estricta a
+  Windows-1252, conservando aparte las líneas no representables.
+- `run.sh` ejecuta fases reproducibles, mantiene separados los potfiles de los
+  modos 1000/900 y genera un log y un manifiesto SHA-256 por ejecución.
 
 ## Inicio rápido
 
@@ -59,40 +53,112 @@ del ataque (ver `GUIA-USO.md`).
 git clone https://github.com/jaberme/hashcat_for_leas
 cd hashcat_for_leas
 
-# 1) Valida que tu hashcat maneja bien los charsets hex (self-test MD5 "cañas")
-echo 7709c65e0df3d771d0c8336cb75920db > test.hash
-hashcat -m 0 -a 3 --hex-charset test.hash -1 c3 -2 a1a9adb3bab1bca7 ?l?l?1?2?l?l
-# debe recuperar "cañas"
+hashcat -V
+hashcat -I
 
-# 2) Lanza el flujo completo sobre tus hashes
-RULES_DIR=/ruta/a/hashcat/rules ./run.sh mis_hashes.txt 1000
+# MD5 de los bytes UTF-8 de "cañas"
+printf '%s\n' 7709c65e0df3d771d0c8336cb75920db > test.hash
+hashcat -m 0 -a 3 --hex-charset test.hash \
+  -1 c3 -2 a1a9adb3bab1bca7 \
+  '?l?l?1?2?l?l'
+
+# Flujo automatizado; best66.rule se usa si está en RULES_DIR
+RULES_DIR=/ruta/a/hashcat/rules ./run.sh hashes.txt 1000
 ```
 
-`run.sh` recorre: **(1)** diccionario + reglas (ASCII) → **(2)** variantes de
-codificación de la parte con acentos (UTF-8, Windows-1252, y `-m 900` para
-NTLM) → **(3)** máscaras. Comparte un potfile y escribe un `run-<fecha>.log`
-con cada comando, útil para el informe pericial.
+`run.sh` no activa `-O` por defecto. En modo NTLM lo rechaza expresamente,
+porque el kernel optimizado puede omitir candidatos Unicode. Los resultados se
+escriben en `results/run-<fecha>/`, incluido el restore file, y el directorio
+queda excluido de Git.
 
-Modos de hashcat frecuentes: NTLM `-m 1000`, sha512crypt (`$6$`) `-m 1800`,
-MD5 `-m 0`, bcrypt `-m 3200`, WPA/WPA2 `-m 22000`.
+## Modelo de codificación
 
----
+hashcat genera y compara bytes. Para evitar falsos negativos hay que reproducir
+la transformación de la aplicación de origen:
 
-## Idea de fondo (si solo lees una cosa)
+```text
+entrada → caracteres Unicode → normalización → codificación → hash/KDF
+```
 
-hashcat trabaja con **bytes**, no con caracteres, y no sabe qué codificación
-usó el sistema de origen. Antes de atacar un hash con acentos o ñ, decide la
-hipótesis de codificación (UTF-8 vs Windows-1252) y cuenta **bytes**, no letras,
-al dimensionar la máscara. En NTLM con caracteres no ASCII, ataca el MD4
-subyacente con `-m 900 --encoding-to=utf-16le`.
+- UTF-8 y Windows-1252 no son intercambiables.
+- Una máscara cuenta bytes, no caracteres visibles.
+- NFC `á` (`c3 a1`) y NFD `a` + acento (`61 cc 81`) producen hashes distintos.
+- Una regla clásica de hashcat opera sobre bytes, no implementa casing Unicode.
+- `--encoding-from`/`--encoding-to` transforman wordlists, no máscaras de
+  ataque `-a 3`.
 
-La explicación completa, las tablas de bytes y la guía de extracción de hashes
-(SAM / NTDS.dit / shadow) están en `GUIA-USO.md`.
+La hipótesis Windows-1252 solo debe añadirse cuando sea coherente con la
+aplicación que creó el hash:
 
----
+```bash
+TRY_CP1252=1 ./run.sh hashes.txt 0
+```
 
-## Buenas prácticas forenses
+## NTLM no ASCII
 
-- Trabaja sobre imagen en solo lectura; nunca sobre el original.
-- Documenta por cada hash: fichero fuente, herramienta y versión, comando
-  exacto y resultado. Conserva la correspondencia usuario ↔ hash ↔ texto claro.
+El NT hash es `MD4(UTF-16LE(contraseña))`; Windows-1252 no interviene.
+
+Primera ruta en hashcat 8, con wordlist UTF-8 y kernel puro:
+
+```bash
+hashcat -m 1000 -a 0 ntlm.txt dicc-utf8.txt
+```
+
+Ruta explícita y portable:
+
+```bash
+hashcat -m 900 -a 0 ntlm.txt dicc-utf8.txt \
+  --encoding-from=utf-8 --encoding-to=utf-16le
+```
+
+Para una máscara con acentos, `--encoding-to` no sirve. El maskfile incluido
+genera directamente bytes UTF-16LE y se procesa como MD4 crudo:
+
+```bash
+hashcat -m 900 -a 3 --hex-charset ntlm.txt \
+  charsets/es-ntlm-utf16le-accent.hcmask
+```
+
+No mezcles los potfiles de los modos `900` y `1000`. El texto recuperado por
+la ruta `900` puede aparecer como `$HEX[...]`; conserva esa representación
+antes de decodificarla como UTF-16LE.
+
+## Uso manual de las máscaras
+
+```bash
+# ASCII
+hashcat -m 0 -a 3 hash.txt charsets/es-ascii.hcmask
+
+# UTF-8: charsets hex inline
+hashcat -m 0 -a 3 --hex-charset hash.txt \
+  charsets/es-utf8-accent.hcmask
+
+# Latin-1 / Windows-1252: charsets hex inline
+hashcat -m 0 -a 3 --hex-charset hash.txt \
+  charsets/es-latin1-accent.hcmask
+```
+
+Antes de ejecutar una cola larga, calcula sus candidatos:
+
+```bash
+hashcat -m 900 -a 3 --total-candidates --hex-charset \
+  charsets/es-ntlm-utf16le-accent.hcmask
+```
+
+## Trazabilidad y protección de resultados
+
+- Trabaja sobre copias verificadas y conserva los SHA-256 de todos los insumos.
+- Aísla por investigación wordlists, reglas, logs, sesiones, outfiles y
+  potfiles. Estos artefactos contienen información sensible.
+- Registra versión, backend, controlador, dispositivos y comando exacto.
+- Verifica independientemente el digest de cada hallazgo relevante.
+- No interpretes `exhausted` como prueba de que la contraseña no existe: antes
+  revisa modo, codificación, normalización, reglas y espacio de máscara.
+
+## Referencias técnicas
+
+- [Documentación de hashcat](https://hashcat.net/wiki/doku.php?id=hashcat)
+- [Mask attack y formato `.hcmask`](https://hashcat.net/wiki/doku.php?id=mask_attack)
+- [Módulo NTLM de hashcat 8](https://github.com/hashcat/hashcat/blob/v8.0.0/src/modules/module_01000.c)
+- [Microsoft: cálculo de NTOWFv1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/464551a8-9fc4-428e-b3d3-bc5bfb2e73a5)
+- [Unicode Normalization Forms](https://unicode.org/reports/tr15/)

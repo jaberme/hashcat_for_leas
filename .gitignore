@@ -5,3 +5,8 @@ run-*.log
 test.hash
 *.restore
 hashcat.dictstat2
+results/
+*-ascii.txt
+*-nonascii-utf8.txt
+*-nonascii-cp1252.txt
+*-cp1252-rejected-utf8.txt

@@ -1,0 +1,8 @@
+# Los charsets .hcchr son bytes crudos y no deben pasar por filtros de texto.
+*.hcchr binary
+
+# Formatos de texto operativos: finales de linea reproducibles.
+*.hcmask text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
